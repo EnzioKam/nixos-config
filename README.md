@@ -34,11 +34,15 @@ desktop environment and extras.
 - [`flake.nix`](flake.nix)
 - [`desktop/`](desktop/), [`laptop/`](laptop/) — per-machine NixOS
   (`configuration.nix`) and Home (`home.nix`) configurations.
+- [`common/nixos.nix`](common/nixos.nix) — NixOS options shared by both
+  machines, imported by each `configuration.nix`.
 
 ### Home Manager
-- [`programs/common/`](programs/common/) — configuration shared by every machine.
+- [`programs/common/`](programs/common/) — configuration shared by every
+  machine: shared basics in `basics.nix`, shared user packages in
+  `packages.nix`, plus CLI tools, services, and program config.
 - [`programs/desktop/`](programs/desktop/), [`programs/laptop/`](programs/laptop/) —
-  machine-specific configuration.
+  machine-specific configuration, each with its own `packages.nix`.
 - [`programs/archive/`](programs/archive/) — unused configuration files.
 
 ## Usage

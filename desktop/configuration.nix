@@ -1,7 +1,3 @@
-# Edit this configuration file to define what should be installed on
-# your system. Help is available in the configuration.nix(5) man page, on
-# https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
-
 {
   config,
   pkgs,
@@ -13,37 +9,28 @@
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
+    ../common/nixos.nix
   ];
 
-  nix = {
-    settings = {
-      nix-path = [
-        "nixpkgs=/nix/var/nix/profiles/per-user/root/channels/nixos"
-        # "nixos-config=/etc/nixos/configuration.nix"
-        "nixos-config=/home/enziokam/.config/home-manager/desktop/configuration.nix"
-        "/nix/var/nix/profiles/per-user/root/channels"
-      ];
-      experimental-features = [
-        "nix-command"
-        "flakes"
-      ];
-      trusted-users = [ "enziokam" ];
-      substituters = [
-        "https://enziokam.cachix.org"
-        "https://cache.lantian.pub/lantian"
-      ];
-      trusted-public-keys = [
-        "enziokam.cachix.org-1:7i1bmD6zAFIVD2Gv4urHHk7JNB2CKFeGibUrA1pgiL4="
-        "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
-      ];
-    };
+  nix.settings = {
+    nix-path = [
+      "nixpkgs=/nix/var/nix/profiles/per-user/root/channels/nixos"
+      # "nixos-config=/etc/nixos/configuration.nix"
+      "nixos-config=/home/enziokam/.config/home-manager/desktop/configuration.nix"
+      "/nix/var/nix/profiles/per-user/root/channels"
+    ];
+    trusted-users = [ "enziokam" ];
+    substituters = [
+      "https://enziokam.cachix.org"
+      "https://cache.lantian.pub/lantian"
+    ];
+    trusted-public-keys = [
+      "enziokam.cachix.org-1:7i1bmD6zAFIVD2Gv4urHHk7JNB2CKFeGibUrA1pgiL4="
+      "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
+    ];
   };
 
-  # Use the systemd-boot EFI boot loader.
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
-
-  # Use latest kernel.
+  # Use the CachyOS kernel.
   # boot.kernelPackages = pkgs.linuxPackages_latest;
   boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest;
   boot.extraModulePackages = with config.boot.kernelPackages; [
@@ -67,42 +54,9 @@
   networking.hostName = "nixos-desktop"; # Define your hostname.
   networking.wireless.enable = true; # Enables wireless support via wpa_supplicant.
 
-  # Configure network proxy if necessary
-  # networking.proxy.default = "http://user:password@proxy:port/";
-  # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
+  hardware.bluetooth.powerOnBoot = false;
 
-  # Enable networking
-  networking.networkmanager = {
-    enable = true;
-    plugins = with pkgs; [
-      networkmanager-openconnect
-    ];
-  };
-
-  hardware.bluetooth = {
-    enable = true;
-    powerOnBoot = false;
-  };
-
-  # Set your time zone.
-  time.timeZone = "Asia/Singapore";
-
-  # Select internationalisation properties.
   i18n = {
-    defaultLocale = "en_SG.UTF-8";
-
-    extraLocaleSettings = {
-      LC_ADDRESS = "en_SG.UTF-8";
-      LC_IDENTIFICATION = "en_SG.UTF-8";
-      LC_MEASUREMENT = "en_SG.UTF-8";
-      LC_MONETARY = "en_SG.UTF-8";
-      LC_NAME = "en_SG.UTF-8";
-      LC_NUMERIC = "en_SG.UTF-8";
-      LC_PAPER = "en_SG.UTF-8";
-      LC_TELEPHONE = "en_SG.UTF-8";
-      LC_TIME = "en_SG.UTF-8";
-    };
-
     inputMethod = {
       enable = true;
       type = "fcitx5";
@@ -115,44 +69,11 @@
     };
   };
 
-  # Enable the X11 windowing system.
-  # You can disable this if you're only using the Wayland session.
-  # services.xserver.enable = true;
-
   # Enable the KDE Plasma Desktop Environment.
   services.displayManager.sddm.enable = true;
   services.desktopManager.plasma6.enable = true;
   programs.kde-pim.enable = false;
 
-  # Configure keymap in X11
-  services.xserver.xkb = {
-    layout = "us";
-    variant = "";
-  };
-
-  # Enable CUPS to print documents.
-  services.printing.enable = true;
-
-  # Enable sound with pipewire.
-  services.pulseaudio.enable = false;
-  security.rtkit.enable = true;
-  services.pipewire = {
-    enable = true;
-    alsa.enable = true;
-    alsa.support32Bit = true;
-    pulse.enable = true;
-    # If you want to use JACK applications, uncomment this
-    #jack.enable = true;
-
-    # Use the WirePlumber session manager
-    #wireplumber.enable = true;
-  };
-
-  # Enable touchpad support (enabled default in most desktopManager).
-  # services.libinput.enable = true;
-
-  services.fwupd.enable = true;
-  services.flatpak.enable = true;
   services.syncthing = {
     enable = true;
     openDefaultPorts = true;
@@ -164,13 +85,9 @@
   networking.firewall.allowedTCPPorts = [ 8384 ];
   systemd.services.syncthing.wantedBy = lib.mkForce [ ];
 
-  programs.zsh.enable = true;
-
-  # Define a user account. Don't forget to set a password with ‘passwd’.
+  # Define a user account.
   users.users."enziokam" = {
-    isNormalUser = true;
     description = "Enzio Kam";
-    shell = pkgs.zsh;
     extraGroups = [
       "gamemode"
       "kvm"
@@ -182,17 +99,9 @@
     ];
   };
 
-  # Install firefox.
-  # programs.firefox.enable = true;
-
-  # Allow unfree packages
-  nixpkgs.config.allowUnfree = true;
-
   # List packages installed in system profile.
   # You can use https://search.nixos.org/ to find more packages (and options).
   environment.systemPackages = with pkgs; [
-    #   vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
-    #   wget
     (catppuccin-kde.override {
       flavour = [ "mocha" ];
       accents = [ "mauve" ];
@@ -202,11 +111,8 @@
     kdePackages.fcitx5-configtool
     kdePackages.partitionmanager
     lact
-    libva-utils
-    lm_sensors
     mangohud
     mangojuice
-    # naps2
     podman-compose
     protonplus
   ];
@@ -251,47 +157,6 @@
 
   programs.nix-ld.enable = true;
 
-  # Some programs need SUID wrappers, can be configured further or are
-  # started in user sessions.
-  # programs.mtr.enable = true;
-  # programs.gnupg.agent = {
-  #   enable = true;
-  #   enableSSHSupport = true;
-  # };
-
-  # List services that you want to enable:
-
-  # Enable the OpenSSH daemon.
-  # services.openssh.enable = true;
-
-  # Open ports in the firewall.
-  # networking.firewall.allowedTCPPorts = [ ... ];
-  # networking.firewall.allowedUDPPorts = [ ... ];
-  # Or disable the firewall altogether.
-  # networking.firewall.enable = false;
-
-  # Copy the NixOS configuration file and link it from the resulting system
-  # (/run/current-system/configuration.nix). This is useful in case you
-  # accidentally delete configuration.nix.
-  # system.copySystemConfiguration = true;
-
-  # This option defines the first version of NixOS you have installed on this particular machine,
-  # and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.
-  #
-  # Most users should NEVER change this value after the initial install, for any reason,
-  # even if you've upgraded your system to a new NixOS release.
-  #
-  # This value does NOT affect the Nixpkgs version your packages and OS are pulled from,
-  # so changing it will NOT upgrade your system - see https://nixos.org/manual/nixos/stable/#sec-upgrading for how
-  # to actually do that.
-  #
-  # This value being lower than the current NixOS release does NOT mean your system is
-  # out of date, out of support, or vulnerable.
-  #
-  # Do NOT change this value unless you have manually inspected all the changes it would make to your configuration,
-  # and migrated your data accordingly.
-  #
-  # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
   system.stateVersion = "26.05"; # Did you read the comment?
 
 }

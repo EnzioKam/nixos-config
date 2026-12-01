@@ -17,15 +17,10 @@
       }
       add-zsh-hook -Uz chpwd chpwd-osc7-pwd
     '';
-    shellAliases =
-      let
-        home = "${config.home.homeDirectory}";
-      in
-      {
-        mirror = "wl-mirror eDP-1 & exit";
-        helix = "hx";
-        vim = "hx";
-      };
+    shellAliases = {
+      helix = "hx";
+      vim = "hx";
+    };
     prezto = {
       enable = true;
       caseSensitive = true;
