@@ -12,6 +12,7 @@
     gdb
     glib
     gnumake
+    jq
     julia-mono
     libreoffice
     nerd-fonts.dejavu-sans-mono

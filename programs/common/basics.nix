@@ -28,7 +28,7 @@
   nix = {
     package = pkgs.nix;
     extraOptions = ''
-      experimental-features = nix-command flakes 
+      experimental-features = nix-command flakes
     '';
   };
 
@@ -56,6 +56,20 @@
         ];
         themeVariants = [ "purple" ];
       };
+    };
+
+    gtk2 = {
+      force = true;
+      extraConfig = ''
+        gtk-enable-animations = 1
+        gtk-primary-button-warps-slider = 1
+        gtk-toolbar-style = 3
+        gtk-menu-images = 1
+        gtk-button-images = 1
+        gtk-cursor-blink-time = 1000
+        gtk-cursor-blink = 1
+        gtk-sound-theme-name = "ocean"
+      '';
     };
 
     gtk3.extraConfig = {
